@@ -35,4 +35,9 @@ jobs:
         run: python -m py_compile opencode_profiles/*.py tests/*.py
 
       - name: Run tests
-        run: python -m pytest
+        run: |
+          if command -v xvfb-run >/dev/null 2>&1; then
+            xvfb-run -a python -m pytest
+          else
+            python -m pytest
+          fi

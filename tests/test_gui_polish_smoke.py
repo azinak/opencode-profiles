@@ -45,11 +45,19 @@ def _make_root():
             return ctk.CTk()
         except Exception:
             pass
-    gui._init_toolkit(tk, None)
     try:
-        return tk.Tk()
+        root = tk.Tk()
     except Exception as exc:  # no display available
         pytest.skip(f"Tk cannot open a window: {exc}")
+    try:
+        gui._init_toolkit(tk, None)
+    except Exception as exc:  # e.g. no display for ttk.Style
+        try:
+            root.destroy()
+        except Exception:
+            pass
+        pytest.skip(f"Tk cannot be initialized: {exc}")
+    return root
 
 
 def _wait(root, app, predicate, timeout=8.0):
